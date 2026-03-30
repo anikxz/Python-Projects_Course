@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block title %}Online Library — Browse Books{% endblock %}
+
+{% block content %}
+<div class="hero-banner">
+  <h1>Discover Your Next Read</h1>
+  <p>Browse our collection, read reviews, and share your thoughts.</p>
+
+  <form class="search-form" method="GET" action="{{ url_for('index') }}">
+    <input
+      type="text"
+      name="search"
+      class="search-input"
+      placeholder="Search by title or author..."
+      value="{{ search }}"
+    />
+    {% if selected_category %}
+      <input type="hidden" name="category" value="{{ selected_category }}" />
+    {% endif %}
+    <button type="submit" class="btn-search">Search</button>
+    {% if search or selected_category %}
+      <a href="{{ url_for('index') }}" class="btn-clear">Clear</a>
+    {% endif %}
+  </form>
+</div>
+
+<div class="container">
+
+  {% if categories %}
+  <div class="category-filters">
+    <a href="{{ url_for('index', search=search) }}"
+       class="cat-btn {% if not selected_category %}active{% endif %}">All</a>
+    {% for cat in categories %}
+      <a href="{{ url_for('index', category=cat['category'], search=search) }}"
+         class="cat-btn {% if selected_category == cat['category'] %}active{% endif %}">
+        {{ cat['category'] }}
+      </a>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if search or selected_category %}
+    <p class="results-info">
+      {{ books|length }} result(s)
+      {% if search %}for "<strong>{{ search }}</strong>"{% endif %}
+      {% if selected_category %}in <strong>{{ selected_category }}</strong>{% endif %}
+    </p>
+  {% endif %}
+
+  {% if books %}
+    <div class="book-grid">
+      {% for book in books %}
+        <div class="book-card">
+          <a href="{{ url_for('book_detail', book_id=book['id']) }}" class="book-cover-link">
+            {% if book['cover_image'] %}
+              <img src="{{ book['cover_image'] }}" alt="{{ book['title'] }}" class="book-cover" />
+            {% else %}
+              <div class="book-cover-placeholder">{{ book['title'][0] }}</div>
+            {% endif %}
+          </a>
+          <div class="book-info">
+            <span class="book-category">{{ book['category'] }}</span>
+            <a href="{{ url_for('book_detail', book_id=book['id']) }}" class="book-title">
+              {{ book['title'] }}
+            </a>
+            <p class="book-author">by {{ book['author'] }}</p>
+            <p class="book-desc">{{ book['description'][:100] }}{% if book['description']|length > 100 %}...{% endif %}</p>
+            <div class="book-footer">
+              <a href="{{ url_for('book_detail', book_id=book['id']) }}" class="btn-details">View Details</a>
+              {% if session.is_admin %}
+                <form method="POST" action="{{ url_for('delete_book', book_id=book['id']) }}"
+                      onsubmit="return confirm('Delete this book and all its reviews?')">
+                  <button type="submit" class="btn-delete">Delete</button>
+                </form>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <span class="empty-icon">📭</span>
+      <p>No books found.</p>
+      {% if search or selected_category %}
+        <a href="{{ url_for('index') }}">Browse all books</a>
+      {% endif %}
+    </div>
+  {% endif %}
+
+</div>
+{% endblock %}

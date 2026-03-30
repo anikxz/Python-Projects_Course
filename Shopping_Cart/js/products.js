@@ -1,0 +1,58 @@
+const products = [
+  {
+    id: 1,
+    name: "Wireless Headphones",
+    description: "Premium noise-cancelling headphones with 30hr battery life.",
+    price: 79.99,
+    image: "https://via.placeholder.com/300x200/6366f1/ffffff?text=Headphones",
+  },
+  {
+    id: 2,
+    name: "Smart Watch",
+    description: "Track fitness, heart rate and stay connected all day.",
+    price: 199.99,
+    image: "https://via.placeholder.com/300x200/8b5cf6/ffffff?text=Smart+Watch",
+  },
+  {
+    id: 3,
+    name: "Laptop Stand",
+    description: "Ergonomic aluminum stand for better posture.",
+    price: 49.99,
+    image: "https://via.placeholder.com/300x200/06b6d4/ffffff?text=Laptop+Stand",
+  },
+  {
+    id: 4,
+    name: "Mechanical Keyboard",
+    description: "RGB backlit mechanical keyboard for work and gaming.",
+    price: 129.99,
+    image: "https://via.placeholder.com/300x200/10b981/ffffff?text=Keyboard",
+  },
+  {
+    id: 5,
+    name: "USB-C Hub",
+    description: "7-in-1 multiport adapter with HDMI, USB 3.0 and more.",
+    price: 39.99,
+    image: "https://via.placeholder.com/300x200/f59e0b/ffffff?text=USB-C+Hub",
+  },
+  {
+    id: 6,
+    name: "HD Webcam",
+    description: "1080p webcam with built-in noise-cancelling microphone.",
+    price: 89.99,
+    image: "https://via.placeholder.com/300x200/ef4444/ffffff?text=Webcam",
+  },
+  {
+    id: 7,
+    name: "Wireless Mouse",
+    description: "Ergonomic wireless mouse with silent click technology.",
+    price: 34.99,
+    image: "https://via.placeholder.com/300x200/ec4899/ffffff?text=Mouse",
+  },
+  {
+    id: 8,
+    name: "Monitor Light",
+    description: "LED screen light bar with auto-dimming function.",
+    price: 44.99,
+    image: "https://via.placeholder.com/300x200/14b8a6/ffffff?text=Monitor+Light",
+  },
+];

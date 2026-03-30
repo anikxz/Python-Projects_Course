@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ShopCart</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      #cart-sidebar { transition: transform 0.3s ease; }
+      #cart-count { transition: transform 0.2s ease; }
+      #success-toast { transition: transform 0.4s ease, opacity 0.4s ease; }
+    </style>
+  </head>
+  <body class="bg-gray-50 min-h-screen">
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">🛍️</span>
+          <h1 class="text-xl font-bold text-indigo-600">ShopCart</h1>
+        </div>
+        <button onclick="toggleCart()" class="relative p-2 rounded-xl hover:bg-indigo-50 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-1.5 6h11M10 19a1 1 0 100 2 1 1 0 000-2zm7 0a1 1 0 100 2 1 1 0 000-2z" />
+          </svg>
+          <span id="cart-count" class="hidden absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center">0</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main -->
+    <main class="max-w-7xl mx-auto px-4 py-8">
+      <div class="mb-6">
+        <h2 class="text-2xl font-bold text-gray-800">Our Products</h2>
+        <p class="text-gray-500 text-sm mt-1">Click "Add to Cart" to start shopping</p>
+      </div>
+      <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"></div>
+    </main>
+
+    <!-- Cart Overlay -->
+    <div id="cart-overlay" onclick="toggleCart()" class="hidden fixed inset-0 bg-black bg-opacity-40 z-40"></div>
+
+    <!-- Cart Sidebar -->
+    <div id="cart-sidebar" class="fixed top-0 right-0 h-full w-full sm:w-96 bg-white shadow-2xl z-50 translate-x-full flex flex-col">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+        <h2 class="text-lg font-bold text-gray-800">Your Cart</h2>
+        <button onclick="toggleCart()" class="p-1 hover:bg-gray-100 rounded-lg transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Error -->
+      <div id="cart-error" class="hidden mx-4 mt-3 bg-red-50 border border-red-200 text-red-600 text-sm px-4 py-2 rounded-lg"></div>
+
+      <!-- Items -->
+      <div id="cart-items" class="flex-1 overflow-y-auto px-5 py-2"></div>
+
+      <!-- Empty State -->
+      <div id="cart-empty" class="flex-1 flex flex-col items-center justify-center text-gray-400">
+        <span class="text-5xl mb-3">🛒</span>
+        <p class="text-sm">Your cart is empty</p>
+        <p class="text-xs mt-1">Add some products to get started</p>
+      </div>
+
+      <!-- Footer -->
+      <div id="cart-footer" class="hidden border-t border-gray-100 px-5 py-4 space-y-3">
+        <div class="flex justify-between text-gray-600 text-sm">
+          <span>Subtotal</span>
+          <span id="cart-total" class="font-bold text-gray-800 text-base">$0.00</span>
+        </div>
+        <div class="flex gap-2">
+          <button
+            onclick="clearCart()"
+            class="flex-1 border border-gray-200 hover:bg-gray-50 text-gray-600 text-sm font-medium py-2.5 rounded-xl transition"
+          >
+            Clear Cart
+          </button>
+          <button
+            onclick="openCheckoutModal()"
+            class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium py-2.5 rounded-xl transition"
+          >
+            Checkout
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div id="checkout-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center px-4">
+      <div class="absolute inset-0 bg-black bg-opacity-50" onclick="closeCheckoutModal()"></div>
+      <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 z-10">
+        <h2 class="text-xl font-bold text-gray-800 mb-1">Order Summary</h2>
+        <p class="text-sm text-gray-500 mb-4">Review your items before placing the order.</p>
+
+        <div id="checkout-summary" class="space-y-2 border-t border-b border-gray-100 py-4 mb-4 max-h-60 overflow-y-auto"></div>
+
+        <div class="flex justify-between text-base font-bold text-gray-800 mb-5">
+          <span>Total</span>
+          <span id="checkout-total" class="text-indigo-600">$0.00</span>
+        </div>
+
+        <div class="flex gap-3">
+          <button
+            onclick="closeCheckoutModal()"
+            class="flex-1 border border-gray-200 hover:bg-gray-50 text-gray-600 font-medium py-2.5 rounded-xl transition"
+          >
+            Cancel
+          </button>
+          <button
+            onclick="confirmCheckout()"
+            class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 rounded-xl transition"
+          >
+            Place Order
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Success Toast -->
+    <div id="success-toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 translate-y-20 opacity-0 z-50 bg-green-600 text-white text-sm font-medium px-6 py-3 rounded-full shadow-lg pointer-events-none">
+      ✅ Order placed successfully! Thank you for shopping.
+    </div>
+
+    <script src="js/products.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/ui.js"></script>
+    <script>
+      loadCart();
+      renderProducts();
+      renderCart();
+      updateCartCount();
+    </script>
+  </body>
+</html>
